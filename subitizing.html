@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Субитизация — Объясни мне математику</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(170deg, #FFF8F0 0%, #F0E6D8 100%);
+  font-family: 'Nunito', sans-serif;
+  color: #3D2E1E;
+  display: flex;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+#app {
+  width: 100%;
+  max-width: 480px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+.brand {
+  font-size: 11px; font-weight: 700; letter-spacing: 2.5px;
+  color: #B8A080; text-transform: uppercase; text-align: center;
+  margin-bottom: 12px;
+}
+.footer {
+  margin-top: 16px; font-size: 11px; color: #C4B8A8; text-align: center;
+}
+
+/* MENU */
+.menu { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 100%; max-width: 340px; }
+.menu-header { text-align: center; margin-bottom: 8px; }
+.menu-emoji { font-size: 42px; margin-bottom: 4px; }
+.menu-title { font-size: 26px; font-weight: 900; line-height: 1.2; }
+.menu-desc { font-size: 14px; color: #8C7A66; margin-top: 8px; line-height: 1.5; }
+
+.level-btn {
+  width: 100%; padding: 16px 20px; background: white;
+  border: 2px solid #E8E0D4; border-radius: 16px; cursor: pointer;
+  display: flex; align-items: center; gap: 16px;
+  transition: all 0.15s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  font-family: 'Nunito', sans-serif; text-align: left;
+}
+.level-btn:active { transform: scale(0.98); }
+.level-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 800; font-size: 18px; flex-shrink: 0;
+}
+.level-name { font-weight: 700; font-size: 16px; color: #3D2E1E; }
+.level-desc { font-size: 13px; color: #8C7A66; margin-top: 2px; }
+.level-best { font-size: 13px; font-weight: 700; color: #E8A94A; flex-shrink: 0; }
+
+/* GAME */
+.game { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 340px; }
+.game-top { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px; }
+.back-btn {
+  background: none; border: none; cursor: pointer;
+  font-size: 14px; color: #8C7A66; font-weight: 600;
+  font-family: 'Nunito', sans-serif; padding: 4px 0;
+}
+.game-level { font-size: 14px; font-weight: 700; color: #B8A080; }
+.game-round { font-size: 14px; font-weight: 700; color: #3D2E1E; }
+
+.stars { display: flex; gap: 4px; justify-content: center; margin-top: 8px; }
+.star {
+  width: 12px; height: 12px; border-radius: 50%;
+  transition: all 0.3s ease;
+}
+.star.on { background: #E8A94A; transform: scale(1.1); }
+.star.off { background: #E8E4DF; }
+
+.game-area {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 24px; width: 100%; min-height: 240px;
+}
+.instruction { font-size: 16px; font-weight: 700; color: #8C7A66; text-align: center; height: 24px; }
+.dice-area {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  justify-content: center; align-items: center;
+}
+
+.die {
+  border-radius: 15%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; transition: all 0.3s ease;
+}
+.die.visible { box-shadow: 0 3px 10px rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.2); transform: scale(1); }
+.die.hidden { background: #D0D0D0 !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transform: scale(0.9); }
+.die-question { font-weight: 700; color: #AAA; }
+
+.answers {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  transition: opacity 0.3s ease;
+}
+.answers.disabled { opacity: 0.3; pointer-events: none; }
+.answer-btn {
+  width: 64px; height: 64px; border-radius: 16px;
+  border: 2px solid #E8E0D4; background: white;
+  font-size: 24px; font-weight: 800; color: #3D2E1E;
+  cursor: pointer; font-family: 'Nunito', sans-serif;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  transition: all 0.1s ease;
+}
+.answer-btn:active { transform: scale(0.95); }
+
+.hint-btn {
+  padding: 10px 20px; border-radius: 12px;
+  border: 2px dashed #D4C8B8; background: transparent;
+  font-size: 13px; font-weight: 600; color: #B8A080;
+  cursor: pointer; font-family: 'Nunito', sans-serif;
+  transition: all 0.15s ease;
+}
+.hint-btn:active { transform: scale(0.97); }
+.hint-used { font-size: 12px; color: #C4B8A8; font-style: italic; }
+
+/* RESULTS */
+.results {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px; text-align: center; max-width: 340px;
+}
+.results-emoji { font-size: 48px; }
+.results-title { font-size: 24px; font-weight: 900; }
+.results-score { font-size: 48px; font-weight: 900; }
+.results-score span { font-size: 20px; color: #B8A080; }
+.results-text { font-size: 14px; color: #8C7A66; line-height: 1.6; }
+.results-note { font-size: 11px; color: #C4B8A8; margin-top: -4px; }
+.results-buttons { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+.btn-primary {
+  padding: 14px 28px; border-radius: 14px;
+  color: white; border: none;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+}
+.btn-secondary {
+  padding: 14px 28px; border-radius: 14px;
+  background: white; color: #3D2E1E; border: 2px solid #E8E0D4;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+}
+
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="brand">Объясни мне математику</div>
+  <div id="screen-menu" class="menu"></div>
+  <div id="screen-game" class="game hidden"></div>
+  <div id="screen-results" class="results hidden"></div>
+  <div class="footer">Объясни мне математику · Бесплатный тренажёр</div>
+</div>
+
+<script>
+const FLASH_DURATION = 2500;
+const FEEDBACK_DURATION = 1200;
+const ROUNDS_PER_GAME = 10;
+const DIE_COLORS = ["#E85D4A", "#4A90D9", "#5BAF6A", "#E8A94A"];
+
+const LEVELS = [
+  { id: 1, name: "1 кубик", desc: "Числа от 1 до 6", diceCount: [1] },
+  { id: 2, name: "2 кубика", desc: "Сумма не больше 10", diceCount: [2] },
+  { id: 3, name: "2–3 кубика", desc: "С переходом через 10", diceCount: [2, 3] },
+  { id: 4, name: "4 кубика", desc: "Считаем быстро!", diceCount: [4] },
+];
+
+const DOT_POS = {
+  1: [[50,50]],
+  2: [[30,30],[70,70]],
+  3: [[30,25],[50,50],[70,75]],
+  4: [[30,30],[70,30],[30,70],[70,70]],
+  5: [[30,25],[70,25],[50,50],[30,75],[70,75]],
+  6: [[30,20],[70,20],[30,50],[70,50],[30,80],[70,80]],
+};
+
+let state = {
+  level: 1, dice: [], phase: "idle", options: [], correct: 0,
+  score: 0, round: 0, displayRound: 0, hintUsed: false,
+  bestScores: {1:0, 2:0, 3:0, 4:0}, timer: null,
+};
+
+function rollDice(level) {
+  const lvl = LEVELS[level - 1];
+  const num = lvl.diceCount[Math.floor(Math.random() * lvl.diceCount.length)];
+  for (let a = 0; a < 200; a++) {
+    const d = Array.from({length: num}, () => Math.floor(Math.random() * 6) + 1);
+    const s = d.reduce((a, b) => a + b, 0);
+    if (level === 2 && s > 10) continue;
+    if (level === 3 && s <= 10) continue;
+    return d;
+  }
+  return Array.from({length: num}, () => 1);
+}
+
+function genOptions(correct, level) {
+  const mins = [0, 1, 2, 5, 4];
+  const maxs = [0, 6, 10, 18, 24];
+  const mn = mins[level], mx = maxs[level];
+  const opts = new Set([correct]);
+  while (opts.size < Math.min(4, mx - mn + 1)) {
+    const off = Math.floor(Math.random() * 5) + 1;
+    const v = Math.random() > 0.5 ? correct + off : correct - off;
+    if (v >= mn && v <= mx) opts.add(v);
+  }
+  return [...opts].sort((a, b) => a - b);
+}
+
+function dieSVG(val, size) {
+  const dots = DOT_POS[val] || [];
+  const r = size * 0.08 / (size * 0.008);
+  return dots.map(([cx, cy]) =>
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="white" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,0.2))"/>`
+  ).join('');
+}
+
+function renderDie(val, colorIdx, size, visible) {
+  const color = DIE_COLORS[colorIdx % 4];
+  const d = document.createElement('div');
+  d.className = 'die ' + (visible ? 'visible' : 'hidden');
+  d.style.width = size + 'px';
+  d.style.height = size + 'px';
+  if (visible) d.style.background = color;
+  if (visible) {
+    const svgSize = Math.round(size * 0.8);
+    d.innerHTML = `<svg width="${svgSize}" height="${svgSize}" viewBox="0 0 100 100">${dieSVG(val, size)}</svg>`;
+  } else {
+    d.innerHTML = `<span class="die-question" style="font-size:${size*0.4}px">?</span>`;
+  }
+  return d;
+}
+
+function renderStars(count) {
+  let h = '<div class="stars">';
+  for (let i = 0; i < ROUNDS_PER_GAME; i++) {
+    h += `<div class="star ${i < count ? 'on' : 'off'}"></div>`;
+  }
+  return h + '</div>';
+}
+
+function showScreen(name) {
+  ['menu', 'game', 'results'].forEach(s => {
+    document.getElementById('screen-' + s).classList.toggle('hidden', s !== name);
+  });
+}
+
+function renderMenu() {
+  const el = document.getElementById('screen-menu');
+  let h = `
+    <div class="menu-header">
+      <div class="menu-emoji">🎲</div>
+      <h1 class="menu-title">Субитизация</h1>
+      <p class="menu-desc">Увидь число — не считая!<br>Кубики появятся на 2 секунды.<br>Запомни сумму и выбери ответ.</p>
+    </div>`;
+  LEVELS.forEach(lvl => {
+    const best = state.bestScores[lvl.id];
+    h += `
+    <button class="level-btn" onclick="startGame(${lvl.id})">
+      <div class="level-icon" style="background:${DIE_COLORS[lvl.id-1]}">${lvl.id}</div>
+      <div style="flex:1">
+        <div class="level-name">${lvl.name}</div>
+        <div class="level-desc">${lvl.desc}</div>
+      </div>
+      ${best > 0 ? `<div class="level-best">★ ${best}/${ROUNDS_PER_GAME}</div>` : ''}
+    </button>`;
+  });
+  el.innerHTML = h;
+  showScreen('menu');
+}
+
+function startGame(lvl) {
+  state.level = lvl;
+  state.score = 0;
+  state.round = 0;
+  state.displayRound = 0;
+  state.hintUsed = false;
+  showScreen('game');
+  setTimeout(startRound, 600);
+}
+
+function startRound() {
+  state.dice = rollDice(state.level);
+  state.correct = state.dice.reduce((a, b) => a + b, 0);
+  state.options = genOptions(state.correct, state.level);
+  state.hintUsed = false;
+  state.displayRound++;
+  state.phase = "showing";
+  renderGame();
+  state.timer = setTimeout(() => {
+    state.phase = "answering";
+    renderGame();
+  }, FLASH_DURATION);
+}
+
+function handleHint() {
+  if (state.phase !== "answering" || state.hintUsed) return;
+  state.hintUsed = true;
+  state.phase = "hinting";
+  renderGame();
+  state.timer = setTimeout(() => {
+    state.phase = "answering";
+    renderGame();
+  }, FLASH_DURATION);
+}
+
+function handleAnswer(ans) {
+  if (state.phase !== "answering") return;
+  const isCorrect = ans === state.correct;
+  const earnedStar = isCorrect && !state.hintUsed;
+  if (earnedStar) state.score++;
+  state.round++;
+  state.phase = "feedback";
+  if (isCorrect) {
+    state.feedback = earnedStar ? "correct" : "correct_hint";
+  } else {
+    state.feedback = "wrong";
+  }
+  renderGame();
+  setTimeout(() => {
+    if (state.round >= ROUNDS_PER_GAME) {
+      state.bestScores[state.level] = Math.max(state.bestScores[state.level], state.score);
+      renderResults();
+    } else {
+      state.phase = "idle";
+      renderGame();
+      setTimeout(startRound, 400);
+    }
+  }, FEEDBACK_DURATION);
+}
+
+function renderGame() {
+  const el = document.getElementById('screen-game');
+  const s = state;
+  const diceSize = s.level <= 2 ? 90 : s.level === 3 ? 76 : 68;
+  const visible = s.phase === "showing" || s.phase === "feedback" || s.phase === "hinting";
+  const canAnswer = s.phase === "answering";
+
+  let instr = "";
+  if (s.phase === "showing") instr = "Смотри!";
+  else if (s.phase === "hinting") instr = "Смотри ещё раз!";
+  else if (s.phase === "answering") instr = "Сколько было точек?";
+  else if (s.phase === "feedback" && s.feedback === "correct") instr = "✓ Верно! ★";
+  else if (s.phase === "feedback" && s.feedback === "correct_hint") instr = "✓ Верно!";
+  else if (s.phase === "feedback" && s.feedback === "wrong") instr = `Было ${s.correct}`;
+  else if (s.phase === "idle") instr = "Приготовься...";
+
+  let h = `
+    <div class="game-top">
+      <button class="back-btn" onclick="goBack()">← Назад</button>
+      <div class="game-level">Уровень ${s.level}</div>
+      <div class="game-round">${s.displayRound}/${ROUNDS_PER_GAME}</div>
+    </div>
+    ${renderStars(s.score)}
+    <div class="game-area">
+      <div class="instruction">${instr}</div>
+      <div class="dice-area" id="dice-container"></div>
+      <div class="answers ${canAnswer ? '' : 'disabled'}">
+        ${s.options.map(o => `<button class="answer-btn" onclick="handleAnswer(${o})">${o}</button>`).join('')}
+      </div>
+      ${canAnswer && !s.hintUsed ? '<button class="hint-btn" onclick="handleHint()">👀 Покажи ещё раз</button>' : ''}
+      ${canAnswer && s.hintUsed ? '<div class="hint-used">Подсказка использована</div>' : ''}
+    </div>`;
+
+  el.innerHTML = h;
+
+  const dc = document.getElementById('dice-container');
+  dc.style.minHeight = (diceSize + 20) + 'px';
+  s.dice.forEach((val, i) => {
+    dc.appendChild(renderDie(val, i, diceSize, visible));
+  });
+}
+
+function goBack() {
+  if (state.timer) clearTimeout(state.timer);
+  renderMenu();
+}
+
+function renderResults() {
+  const el = document.getElementById('screen-results');
+  const s = state.score;
+  const emoji = s >= 9 ? "🌟" : s >= 7 ? "👏" : s >= 5 ? "💪" : "🎲";
+  const title = s >= 9 ? "Потрясающе!" : s >= 7 ? "Отличный результат!" : s >= 5 ? "Хорошая работа!" : "Продолжай тренироваться!";
+  const text = s >= 9 ? "Ты видишь числа, не считая — так и работает субитизация!" :
+    s >= 7 ? "Ещё немного практики — и будет идеально." :
+    s >= 5 ? "С каждым разом будет легче. Главное — не торопиться." :
+    "Попробуй ещё раз или выбери уровень полегче. Это нормально!";
+
+  el.innerHTML = `
+    <div class="results-emoji">${emoji}</div>
+    <h2 class="results-title">${title}</h2>
+    <div class="results-score" style="color:${DIE_COLORS[state.level-1]}">${s}<span>/${ROUNDS_PER_GAME}</span></div>
+    <p class="results-text">${text}</p>
+    ${renderStars(s)}
+    <div class="results-note">★ — ответ без подсказки</div>
+    <div class="results-buttons">
+      <button class="btn-primary" style="background:${DIE_COLORS[state.level-1]}" onclick="startGame(${state.level})">Ещё раз</button>
+      <button class="btn-secondary" onclick="renderMenu()">К уровням</button>
+    </div>`;
+  showScreen('results');
+}
+
+renderMenu();
+</script>
+</body>
+</html>
